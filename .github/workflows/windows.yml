@@ -15,6 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Diagnose local HTTPS cases
-        shell: ${{ matrix.shell }}
+      - name: Diagnose local HTTPS cases (powershell)
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: .\tests\Test-Portal.ps1
+      - name: Diagnose local HTTPS cases (pwsh)
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
         run: .\tests\Test-Portal.ps1
