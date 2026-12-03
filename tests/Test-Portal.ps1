@@ -32,7 +32,8 @@ try {
     $before = & $tool localhost -Port $port -AsObject
     Assert-Equal $before.TLS 'Failed' 'untrusted TLS certificate'
     Assert-Equal $before.HTTP 'Untried' 'HTTP skipped after TLS failure'
-    $trusted = Import-Certificate -FilePath $der -CertStoreLocation Cert:\CurrentUser\Root
+    # Use the hosted runner machine store so importing a root needs no user trust dialog.
+    $trusted = Import-Certificate -FilePath $der -CertStoreLocation Cert:\LocalMachine\Root
     foreach ($case in @(@('/',200),@('/staff',403),@('/moved',302),@('/down',503))) {
         $report = & $tool localhost -Port $port -Path $case[0] -AsObject
         Assert-Equal $report.StatusCode $case[1] "HEAD $($case[0]) status (detail: $($report.Detail))"
@@ -54,6 +55,6 @@ try {
     Assert-Equal $unresolved.TCP 'Untried' 'TCP skipped after name resolution failure'
 } finally {
     if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id }
-    if ($trusted) { Remove-Item "Cert:\CurrentUser\Root\$($trusted.Thumbprint)" }
+    if ($trusted) { Remove-Item "Cert:\LocalMachine\Root\$($trusted.Thumbprint)" }
     Remove-Item $dir -Recurse -Force
 }
